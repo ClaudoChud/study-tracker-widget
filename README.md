@@ -32,7 +32,7 @@ saved in a local SQLite file (`activity.db`, about 0.75 MB/day). `activity.db` i
 5. Run it:
    ```
    python tracker.py     # records (leave running)
-   python widget.py      # the widget (left-drag = move, right-click = close)
+   python widget.py      # the widget (left-drag = move, double-click = on top / behind, right-click = close)
    python data.py        # text summary of today + the last 7 days
    ```
 

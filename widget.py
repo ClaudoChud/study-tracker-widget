@@ -31,6 +31,7 @@ class Widget:
         self.c.bind("<Button-1>", self.start_drag)
         self.c.bind("<B1-Motion>", self.drag)
         self.c.bind("<Button-3>", lambda e: self.root.destroy())   # right-click = close
+        self.c.bind("<Double-Button-1>", self.toggle_top)            # double-click = on top / behind
         self.refresh()
 
     def u(self, v):
@@ -49,6 +50,12 @@ class Widget:
 
     def drag(self, e):
         self.root.geometry(f"+{e.x_root - self.dx}+{e.y_root - self.dy}")
+
+    def toggle_top(self, e=None):
+        on = not self.root.attributes("-topmost")
+        self.root.attributes("-topmost", on)
+        if not on:
+            self.root.lower()          # send it behind the other windows
 
     # --- drawing --------------------------------------------------------
     def bar(self, y, ratio, color):
