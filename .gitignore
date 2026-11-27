@@ -1,0 +1,8 @@
+# Personal data — never upload
+activity.db
+*.db
+*.log
+Rules
+
+# Python junk
+__pycache__/
