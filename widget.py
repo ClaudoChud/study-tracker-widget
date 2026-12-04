@@ -2,7 +2,7 @@
 import ctypes
 import tkinter as tk
 from datetime import date, timedelta
-from config import GOALS
+from config import GOALS, LEVEL_UP
 from data import load_rows, day_stats, day_verdict, fmt
 
 ctypes.windll.shcore.SetProcessDpiAwareness(1)   # sharp text on high-resolution screens
@@ -117,6 +117,21 @@ class Widget:
             c.create_text(W - P, y, text=right, fill=MUTED, font=(FONT, 9), anchor="ne")
             self.bar(y + u(27), done / target if target else 0, color)
             y += u(44)
+
+        # Just-for-fun goals: a checkbox, ticked once the minutes are reached
+        for cat, target in LEVEL_UP.items():
+            done = s["per_category"].get(cat, 0)
+            ok = done >= target
+            box = u(14)
+            bx, by = W - P - box, y + u(2)
+            c.create_text(P, y, text=cat, fill=TEXT, font=(FONT, 10), anchor="nw")
+            c.create_text(bx - u(10), y + u(1), text=f"{fmt(done)} / {fmt(target)}",
+                          fill=MUTED, font=(FONT, 9), anchor="ne")
+            c.create_rectangle(bx, by, bx + box, by + box, outline=GREEN if ok else MUTED,
+                               fill=GREEN if ok else BG, width=max(1, u(1.5)))
+            if ok:
+                c.create_text(bx + box / 2, by + box / 2, text="✓", fill=BG, font=(FONT, 9, "bold"))
+            y += u(34)
 
         # This week: one dot per day — hover a dot to see why it went well / badly
         c.create_line(P, y, W - P, y, fill=BORDER)

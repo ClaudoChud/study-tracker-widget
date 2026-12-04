@@ -1,8 +1,9 @@
 # data.py — loads the database and labels every sample (no pandas needed)
+import re
 import sqlite3
 from datetime import datetime, date, timedelta
 from pathlib import Path
-from config import CATEGORIES, WORK, DISTRACTION, WATCHING, PHONE_AFTER, AWAY_AFTER, GOALS, SUCCESS
+from config import CATEGORIES, WORK, DISTRACTION, WATCHING, PHONE_AFTER, AWAY_AFTER, GOALS, SUCCESS, LEVEL_UP
 
 DB = Path(__file__).with_name("activity.db")
 SAMPLE_MIN = 5 / 60   # each row = 5 seconds
@@ -13,10 +14,18 @@ def fmt(minutes):
     return f"{m // 60}h{m % 60:02d}" if m >= 60 else f"{m} min"
 
 
+def matches(word, title):
+    """Short keywords (DI, VR…) must be a whole word, longer ones can be inside a word."""
+    w = word.lower()
+    if len(w) <= 3:
+        return re.search(r"(?<!\w)" + re.escape(w) + r"(?!\w)", title) is not None
+    return w in title
+
+
 def categorize(title):
     t = title.lower()
     for cat, words in CATEGORIES.items():
-        if any(w.lower() in t for w in words):
+        if any(matches(w, t) for w in words):
             return cat
     return "Other"
 
@@ -71,7 +80,8 @@ def minutes(rows, condition):
 def day_stats(rows):
     """Studying, GOONAGE, Efficiency and minutes per category for a list of rows."""
     studying = minutes(rows, lambda r: r["category"] in WORK and r["state"] == "active")
-    phone    = minutes(rows, lambda r: r["category"] not in DISTRACTION and r["state"] == "phone")
+    phone    = minutes(rows, lambda r: r["category"] not in DISTRACTION | set(LEVEL_UP)
+                                       and r["state"] == "phone")
     videos   = minutes(rows, lambda r: r["category"] in DISTRACTION and r["state"] != "away")
     goonage  = phone + videos
     total = studying + goonage
